@@ -12,6 +12,10 @@
 #   NDPWSH_NO_FASTFETCH=1 skip the startup system-info banner
 #   NDPWSH_SKIP_DEPS=1    never run the dependency installer automatically
 
+# Load once per session, even if more than one profile file dot-sources this.
+if ($global:NdPwshProfileLoaded) { return }
+$global:NdPwshProfileLoaded = $true
+
 $NdPwshDir  = $PSScriptRoot
 $ShProfRoot = Split-Path (Split-Path $PSScriptRoot -Parent) -Parent
 
