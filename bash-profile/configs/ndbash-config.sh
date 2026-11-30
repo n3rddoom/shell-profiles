@@ -72,7 +72,7 @@ if [[ -z "${NDBASH_NO_FASTFETCH:-}" && "${SHLVL:-1}" -le 1 ]] && command -v fast
     _ndbash_distro=$( . /etc/os-release 2>/dev/null && echo "${ID:-}" )
     _ndbash_logo="$SHPROF_ROOT/shared/logos/${_ndbash_distro}.ansi"
     if [[ -z "${NDBASH_ASCII_LOGO:-}" && -n "$_ndbash_distro" && -f "$_ndbash_logo" ]]; then
-        _ndbash_ff_args+=(--file-raw "$_ndbash_logo" --logo-width 30 --logo-height 15)
+        _ndbash_ff_args+=(--file-raw "$_ndbash_logo" --logo-width 32 --logo-height 14)
     fi
     fastfetch "${_ndbash_ff_args[@]}"
     unset _ndbash_ff_args _ndbash_distro _ndbash_logo

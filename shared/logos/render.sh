@@ -9,20 +9,30 @@
 #   docker run --rm -v "$PWD:/w" -w /w debian:trixie \
 #     bash -c 'apt-get update -qq && apt-get install -y -qq chafa >/dev/null && bash render.sh'
 #
-# Settings were picked by comparing variants side by side: foreground-only
-# block symbols (no background colours, so it works on any terminal theme),
-# max quality, perceptual colour matching, and a 0.6 alpha threshold to drop
-# faint anti-aliased edge pixels. Keep SIZE in sync with NDBASH_LOGO_SIZE in
+# Settings were picked by rasterizing variants at real terminal cell size:
+# - Two colours per cell (foreground + background). Foreground-only rendering
+#   can't draw a white/orange edge inside one cell and came out blurry.
+# - BG: the terminal background. Edge cells are blended against it, so on a
+#   very different theme the logo's outline picks up a faint halo; re-render
+#   with your background if that bothers you. Fully transparent cells are
+#   left unpainted either way.
+# - FONT_RATIO: cell width / height of the terminal font (FiraCode Nerd Font
+#   in Windows Terminal measures ~0.40). chafa's default 0.5 stretched the
+#   logos vertically.
+# - No dithering, max quality.
+# Keep SIZE in sync with --logo-width/--logo-height in
 # bash-profile/configs/ndbash-config.sh.
 set -euo pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")"
 
-SIZE="30x15"
+SIZE="${SIZE:-32x14}"
+BG="${BG:-1e1e1e}"
+FONT_RATIO="${FONT_RATIO:-0.4}"
 
 for src in src/*.png; do
     name=$(basename "$src" .png)
-    chafa --format symbols --fg-only --symbols block --colors full \
-        --size "$SIZE" --work 9 --color-space din99d --threshold 0.6 \
-        --animate off --polite on "$src" > "$name.ansi"
+    chafa --format symbols --symbols block --colors full \
+        --bg "$BG" --font-ratio "$FONT_RATIO" --dither none --work 9 \
+        --size "$SIZE" --animate off --polite on "$src" > "$name.ansi"
     echo "rendered $name.ansi ($(wc -l < "$name.ansi") lines)"
 done
