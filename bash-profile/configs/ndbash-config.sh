@@ -5,6 +5,12 @@
 #
 # Usage: add this line to your ~/.bashrc:
 #   source "/path/to/shell-profiles/bash-profile/configs/ndbash-config.sh"
+#
+# Env options:
+#   NDBASH_REPO_BASE      base dir for `repo` (default ~/Repos, or /mnt/d/Documents/Repos on WSL)
+#   NDBASH_NO_FASTFETCH=1 skip the startup system-info banner
+#   NDBASH_SKIP_DEPS=1    never run the dependency installer automatically
+#   NDBASH_INSTALL_FONT=1 also install the FiraCode Nerd Font (see ndbash-deps.sh)
 
 # Refuse to run as a standalone script - aliases/exports only survive if sourced.
 if [[ "${BASH_SOURCE[0]}" == "${0}" ]]; then
@@ -15,112 +21,29 @@ if [[ "${BASH_SOURCE[0]}" == "${0}" ]]; then
 fi
 
 NDBASH_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-mkdir -p "$HOME/.local/bin"
-export PATH="$HOME/.local/bin:$PATH"
+SHPROF_ROOT="$(cd "$NDBASH_DIR/../.." && pwd)"
+case ":$PATH:" in
+    *":$HOME/.local/bin:"*) ;;
+    *) export PATH="$HOME/.local/bin:$PATH" ;;
+esac
+
+# Everything below is for interactive shells only - keep scripts, scp and
+# `ssh host cmd` free of prompts, banners and installers.
+[[ $- == *i* ]] || return 0
 
 # ============================================================================
-# Dependencies - Auto-install if missing (Debian/Ubuntu apt-based)
+# Dependencies - installed once, tracked by a marker file
 # ============================================================================
+NDBASH_DEPS_MARKER="${XDG_STATE_HOME:-$HOME/.local/state}/ndbash/deps-done"
 
-# Root containers often lack a `sudo` binary entirely.
-_ndbash_privileged() {
-    if [[ "$(id -u)" -eq 0 ]]; then
-        "$@"
-    else
-        sudo "$@"
-    fi
-}
+# Re-run the dependency installer (e.g. after a failed first run).
+ndbash-update() { bash "$NDBASH_DIR/ndbash-deps.sh" --force; hash -r; }
 
-_ndbash_apt_install() {
-    local missing=()
-    for pkg in "$@"; do
-        dpkg -s "$pkg" &>/dev/null || missing+=("$pkg")
-    done
-    if [[ ${#missing[@]} -gt 0 ]]; then
-        echo "Installing apt packages: ${missing[*]}"
-        _ndbash_privileged apt-get update -qq && _ndbash_privileged apt-get install -y "${missing[@]}"
-    fi
-}
-
-_ndbash_install_starship() {
-    command -v starship &>/dev/null && return
-    echo "Installing starship..."
-    curl -fsSL https://starship.rs/install.sh | sh -s -- --yes --bin-dir "$HOME/.local/bin"
-}
-
-_ndbash_install_zoxide() {
-    command -v zoxide &>/dev/null && return
-    echo "Installing zoxide..."
-    curl -fsSL https://raw.githubusercontent.com/ajeetdsouza/zoxide/main/install.sh | sh
-}
-
-_ndbash_install_eza() {
-    command -v eza &>/dev/null && return
-    echo "Installing eza..."
-    if _ndbash_privileged apt-get install -y eza 2>/dev/null && command -v eza &>/dev/null; then
-        return
-    fi
-    local target tmp
-    case "$(dpkg --print-architecture)" in
-        amd64) target="x86_64-unknown-linux-gnu" ;;
-        arm64) target="aarch64-unknown-linux-gnu" ;;
-        *) echo "Unsupported arch for eza auto-install; install manually: https://github.com/eza-community/eza"; return ;;
-    esac
-    tmp=$(mktemp -d)
-    if curl -fsSL "https://github.com/eza-community/eza/releases/latest/download/eza_${target}.tar.gz" -o "$tmp/eza.tar.gz"; then
-        tar -xzf "$tmp/eza.tar.gz" -C "$tmp"
-        mv "$tmp/eza" "$HOME/.local/bin/eza"
-        chmod +x "$HOME/.local/bin/eza"
-    else
-        echo "Could not download eza; install manually: https://github.com/eza-community/eza"
-    fi
-    rm -rf "$tmp"
-}
-
-_ndbash_install_fastfetch() {
-    command -v fastfetch &>/dev/null && return
-    echo "Installing fastfetch..."
-    if _ndbash_privileged apt-get install -y fastfetch 2>/dev/null && command -v fastfetch &>/dev/null; then
-        return
-    fi
-    local target tmp
-    case "$(dpkg --print-architecture)" in
-        amd64) target="amd64" ;;
-        arm64) target="aarch64" ;;
-        *) echo "Unsupported arch for fastfetch auto-install; install manually: https://github.com/fastfetch-cli/fastfetch"; return ;;
-    esac
-    tmp=$(mktemp -d)
-    if curl -fsSL "https://github.com/fastfetch-cli/fastfetch/releases/latest/download/fastfetch-linux-${target}.deb" -o "$tmp/fastfetch.deb"; then
-        _ndbash_privileged dpkg -i "$tmp/fastfetch.deb" || _ndbash_privileged apt-get install -f -y
-    else
-        echo "Could not download fastfetch; install manually: https://github.com/fastfetch-cli/fastfetch"
-    fi
-    rm -rf "$tmp"
-}
-
-_ndbash_install_firacode_nerd_font() {
-    local font_dir="$HOME/.local/share/fonts/FiraCodeNerdFont"
-    compgen -G "$font_dir/*.ttf" &>/dev/null && return
-    echo "Installing FiraCode Nerd Font..."
-    mkdir -p "$font_dir"
-    local tmp
-    tmp=$(mktemp -d)
-    if curl -fsSL "https://github.com/ryanoasis/nerd-fonts/releases/latest/download/FiraCode.zip" -o "$tmp/FiraCode.zip"; then
-        unzip -oq "$tmp/FiraCode.zip" -d "$font_dir"
-        fc-cache -f "$font_dir" &>/dev/null
-    else
-        echo "Could not download FiraCode Nerd Font; install manually: https://www.nerdfonts.com/font-downloads"
-    fi
-    rm -rf "$tmp"
-}
-
-_ndbash_apt_install curl git unzip fontconfig
-_ndbash_install_starship
-_ndbash_install_zoxide
-_ndbash_install_eza
-_ndbash_install_fastfetch
-_ndbash_install_firacode_nerd_font
-unset -f _ndbash_privileged _ndbash_apt_install _ndbash_install_starship _ndbash_install_zoxide _ndbash_install_eza _ndbash_install_fastfetch _ndbash_install_firacode_nerd_font
+if [[ ! -f "$NDBASH_DEPS_MARKER" && -z "${NDBASH_SKIP_DEPS:-}" ]]; then
+    echo "First run: installing shell-profile dependencies..."
+    bash "$NDBASH_DIR/ndbash-deps.sh"
+    hash -r
+fi
 
 # ============================================================================
 # Prompt & Display
@@ -137,9 +60,9 @@ if command -v zoxide &>/dev/null; then
     eval "$(zoxide init bash)"
 fi
 
-# Display system info on startup
-NDBASH_FASTFETCH_CONFIG="$NDBASH_DIR/fastfetch-config.jsonc"
-if command -v fastfetch &>/dev/null; then
+# Display system info once per login (not in every nested shell / tmux pane)
+NDBASH_FASTFETCH_CONFIG="$SHPROF_ROOT/shared/fastfetch-config.jsonc"
+if [[ -z "${NDBASH_NO_FASTFETCH:-}" && "${SHLVL:-1}" -le 1 ]] && command -v fastfetch &>/dev/null; then
     if [[ -f "$NDBASH_FASTFETCH_CONFIG" ]]; then
         fastfetch --config "$NDBASH_FASTFETCH_CONFIG"
     else
@@ -154,12 +77,10 @@ HISTCONTROL=ignoredups:erasedups
 HISTSIZE=5000
 HISTFILESIZE=10000
 shopt -s histappend
-if [[ $- == *i* ]]; then
-    bind 'set show-all-if-ambiguous on'
-    bind '"\t": menu-complete'
-    bind '"\e[A": history-search-backward'
-    bind '"\e[B": history-search-forward'
-fi
+bind 'set show-all-if-ambiguous on'
+bind '"\t": menu-complete'
+bind '"\e[A": history-search-backward'
+bind '"\e[B": history-search-forward'
 # Ctrl+D delete-char-or-exit is bash's default behavior already.
 
 # ============================================================================
@@ -176,11 +97,32 @@ alias ga='git add'
 alias gd='git diff'
 alias gb='git branch'
 
+# Tab completion for the git aliases. bash-completion lazy-loads git's
+# completion, so source it explicitly if __git_complete isn't defined yet.
+if ! declare -F __git_complete &>/dev/null; then
+    for _ndbash_gc in /usr/share/bash-completion/completions/git /etc/bash_completion.d/git; do
+        # shellcheck disable=SC1090
+        [[ -f "$_ndbash_gc" ]] && source "$_ndbash_gc" && break
+    done
+    unset _ndbash_gc
+fi
+if declare -F __git_complete &>/dev/null; then
+    __git_complete g   __git_main
+    __git_complete gl  _git_log
+    __git_complete gp  _git_push
+    __git_complete gpl _git_pull
+    __git_complete gc  _git_commit
+    __git_complete gco _git_checkout
+    __git_complete ga  _git_add
+    __git_complete gd  _git_diff
+    __git_complete gb  _git_branch
+fi
+
 # Git branch switcher with filtering
 gbb() {
     local pattern="${1:-}"
     local branches=()
-    mapfile -t branches < <(git branch --list "*${pattern}*" | sed 's/^[* ]*//')
+    mapfile -t branches < <(git branch --list "*${pattern}*" --format='%(refname:short)')
     if [[ ${#branches[@]} -eq 1 ]]; then
         git checkout "${branches[0]}"
     elif [[ ${#branches[@]} -gt 1 ]]; then
@@ -211,7 +153,7 @@ alias ....='cd ../../..'
 repo() {
     local repo_base="${NDBASH_REPO_BASE:-$HOME/Repos}"
     [[ -z "${NDBASH_REPO_BASE:-}" && -d /mnt/d/Documents/Repos ]] && repo_base="/mnt/d/Documents/Repos"
-    if [[ -n "$1" ]]; then
+    if [[ -n "${1:-}" ]]; then
         if [[ -d "$repo_base/$1" ]]; then
             cd "$repo_base/$1" || return
         else
@@ -219,7 +161,7 @@ repo() {
         fi
     else
         cd "$repo_base" || return
-        ls -d */
+        command ls -d -- */
     fi
 }
 
@@ -239,15 +181,16 @@ npm-scripts() {
 }
 
 nr() {
-    if [[ -n "$1" ]]; then npm run "$1"; else npm run; fi
+    if [[ -n "${1:-}" ]]; then npm run "$1"; else npm run; fi
 }
 
 # ============================================================================
 # General Utilities
 # ============================================================================
+# ll/la include dotfiles, matching PowerShell's `Get-ChildItem -Force`.
 if command -v eza &>/dev/null; then
-    alias ll='eza -l --icons --group-directories-first'
-    alias la='eza -la --icons --group-directories-first'
+    alias ll='eza -la --icons --group-directories-first'
+    alias la='eza -a --icons --group-directories-first'
     alias ls='eza --icons --group-directories-first'
 else
     alias ll='ls -alF'
@@ -256,10 +199,10 @@ fi
 alias c='clear'
 
 # Create and enter new directory
-mkcd() { mkdir -p "$1" && cd "$1" || return; }
+mkcd() { mkdir -p -- "$1" && cd -- "$1" || return; }
 
 # Update file timestamp (touch, Unix-native but kept for naming parity)
-filestamp() { touch "$1"; }
+filestamp() { touch -- "$1"; }
 
 # Search command history
 history-search() { history | grep -i -- "$1" | tail -20; }
@@ -267,4 +210,4 @@ history-search() { history | grep -i -- "$1" | tail -20; }
 # Open current directory in VS Code
 code-here() { code .; }
 
-echo -e "\033[32m✓ Profile loaded successfully\033[0m"
+printf '\033[32m\xe2\x9c\x93 Profile loaded successfully\033[0m\n'
