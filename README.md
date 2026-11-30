@@ -59,6 +59,9 @@ Profile env options (set before the `source` line in `~/.bashrc`):
 
 - `NDBASH_REPO_BASE` — folder used by `repo` (default `~/Repos`, or `/mnt/d/Documents/Repos` on WSL)
 - `NDBASH_NO_FASTFETCH=1` — skip the startup banner
+- `NDBASH_LOGO=<name>` — fastfetch logo to show (any name from
+  `fastfetch --list-logos`). Default: the distro's built-in logo, except
+  Ubuntu, which uses the classic, more readable `ubuntu_old`
 - `NDBASH_SKIP_DEPS=1` — never auto-run the dependency installer
 - `NDBASH_STARSHIP_VERSION`, `NDBASH_ZOXIDE_VERSION`, `NDBASH_EZA_VERSION`,
   `NDBASH_FASTFETCH_VERSION`, `NDBASH_NERDFONT_VERSION` — override pinned versions
@@ -131,5 +134,9 @@ CI (`.github/workflows/lint.yml`) runs `shellcheck` and `bash -n` on the bash
 scripts, checks `starship.toml` parses, and runs PSScriptAnalyzer on the
 PowerShell scripts.
 
-Nerd Font glyphs in `starship.toml` are written as `\u` escapes — raw
-private-use characters have been silently stripped by an editor before.
+Nerd Font glyphs in `starship.toml` and `shared/fastfetch-config.jsonc` are
+written as `\u` escapes — raw private-use characters have been silently
+stripped by an editor before. Some editing tools decode escapes when they
+write a file, so after editing check with:
+`grep -nP '[\x{E000}-\x{F8FF}]' bash-profile/configs/starship.toml shared/fastfetch-config.jsonc`
+(no output means all icons are still escaped).

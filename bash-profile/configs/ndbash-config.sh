@@ -9,6 +9,8 @@
 # Env options:
 #   NDBASH_REPO_BASE      base dir for `repo` (default ~/Repos, or /mnt/d/Documents/Repos on WSL)
 #   NDBASH_NO_FASTFETCH=1 skip the startup system-info banner
+#   NDBASH_LOGO=<name>    fastfetch logo to use (see `fastfetch --list-logos`);
+#                         default: the distro's own, classic `ubuntu_old` on Ubuntu
 #   NDBASH_SKIP_DEPS=1    never run the dependency installer automatically
 #   NDBASH_INSTALL_FONT=1 also install the FiraCode Nerd Font (see ndbash-deps.sh)
 
@@ -63,11 +65,19 @@ fi
 # Display system info once per login (not in every nested shell / tmux pane)
 NDBASH_FASTFETCH_CONFIG="$SHPROF_ROOT/shared/fastfetch-config.jsonc"
 if [[ -z "${NDBASH_NO_FASTFETCH:-}" && "${SHLVL:-1}" -le 1 ]] && command -v fastfetch &>/dev/null; then
-    if [[ -f "$NDBASH_FASTFETCH_CONFIG" ]]; then
-        fastfetch --config "$NDBASH_FASTFETCH_CONFIG"
-    else
-        fastfetch
+    _ndbash_ff_args=()
+    [[ -f "$NDBASH_FASTFETCH_CONFIG" ]] && _ndbash_ff_args+=(--config "$NDBASH_FASTFETCH_CONFIG")
+    # Built-in ASCII logo. Ubuntu's current one is sparse and hard to read, so
+    # use the classic dense circle in Ubuntu orange. NDBASH_LOGO overrides it
+    # with any name from `fastfetch --list-logos`.
+    # shellcheck source=/dev/null  # /etc/os-release is the host's, not ours
+    if [[ -n "${NDBASH_LOGO:-}" ]]; then
+        _ndbash_ff_args+=(--logo "$NDBASH_LOGO")
+    elif [[ "$( . /etc/os-release 2>/dev/null && echo "${ID:-}" )" == ubuntu ]]; then
+        _ndbash_ff_args+=(--logo ubuntu_old --logo-color-1 '38;2;233;84;32')
     fi
+    fastfetch "${_ndbash_ff_args[@]}"
+    unset _ndbash_ff_args
 fi
 
 # ============================================================================
