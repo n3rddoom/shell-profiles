@@ -1,85 +1,52 @@
+// Shared fastfetch layout for the bash and PowerShell profiles.
+//
+// Layout: the distro's *small* ASCII logo on the left, info grouped under
+// short section headings on the right. There are no right-hand borders, so a
+// narrow terminal can't wrap a border onto the next line. The whole block
+// fits in about 60 columns.
+//
+// Icons are Nerd Font glyphs written as \u escapes on purpose: raw
+// private-use characters have been stripped by an editor before.
 {
   "$schema": "https://github.com/fastfetch-cli/fastfetch/raw/dev/doc/json_schema.json",
   "logo": {
-    	"type": "auto",
-    	"padding": {
-    		"top": 2,
-            "left": 6
-    	},
-      "width": 20,
-      "height": 15
+    // "small" falls back to the normal logo for distros without a small one.
+    "type": "small",
+    "padding": { "top": 1, "left": 2, "right": 4 }
   },
-
   "display": {
-    "separator": "  "
+    "separator": "  ",
+    "key": { "width": 4 }
   },
   "modules": [
     "break",
     {
-        "type": "custom",
-        "format": "\u001b[91m╭──────────────────────────         ─────────────────────────╮"
+      "type": "custom",
+      "format": "\u001b[1;31m── System ──────────────────────\u001b[0m"
     },
-    {
-        "type": "os",
-        "key":  "\u001b[31m│\u001b[0m \u001b[37m󰧨 \u001b[0m"
-    },
-    {
-        "type": "kernel",
-        "key":  "\u001b[31m│\u001b[0m \u001b[33m󰻀 \u001b[0m",
-        "keyColor": "yellow"
-    },
-    {
-        "type": "uptime",
-        "key": "\u001b[31m│\u001b[0m \u001b[34m \u001b[0m",
-        "keyColor": "cyan"
-    },
-    {
-        "type": "custom",
-        "format": "\u001b[91m╰─────────────────────────────────────────────────────────────────────╯"
-    },
+    { "type": "os",     "key": " ", "keyColor": "red" },
+    { "type": "kernel", "key": " ", "keyColor": "red" },
+    { "type": "uptime", "key": " ", "keyColor": "red" },
+    { "type": "host",   "key": " ", "keyColor": "red" },
+
     "break",
     {
-        "type": "custom",
-        "format": "\u001b[35m╭──────────────────────────󰣙 󰣙 󰣙 󰣙 󰣙 󰣙 󰣙 󰣙 󰣙 ─────────────────────────╮"
+      "type": "custom",
+      "format": "\u001b[1;35m── Software ────────────────────\u001b[0m"
     },
-    {
-        "type": "chassis",
-        "key": "\u001b[35m│\u001b[0m \u001b[31m \u001b[0m"
-    },
-    {
-        "type": "packages",
-        "key": "\u001b[35m│\u001b[0m \u001b[32m \u001b[0m"
-    },
-    {
-        "type": "shell",
-        "key": "\u001b[35m│\u001b[0m \u001b[33m \u001b[0m"
-    },
-    {
-        "type": "custom",
-        "format": "\u001b[35m╰─────────────────────────────────────────────────────────────────────╯"
-    },
+    { "type": "packages", "key": " ", "keyColor": "magenta" },
+    { "type": "shell",    "key": " ", "keyColor": "magenta" },
+    { "type": "localip",  "key": " ", "keyColor": "magenta", "showIpv4": true, "showIpv6": false, "compact": true },
+
     "break",
     {
-        "type": "custom",
-        "format": "\u001b[93m╭──────────────────────────         ─────────────────────────╮"
+      "type": "custom",
+      "format": "\u001b[1;33m── Hardware ────────────────────\u001b[0m"
     },
-    {
-        "type": "cpu",
-        "key": "\u001b[93m│\u001b[0m \u001b[34m \u001b[0m"
-    },
-    {
-        "type": "gpu",
-        "key": "\u001b[93m│\u001b[0m \u001b[35m󱤓 \u001b[0m"
-    },
-    {
-        "type": "memory",
-        "key": "\u001b[93m│\u001b[0m \u001b[31m \u001b[0m",
-        "keyColor": "white"
-    },
-    {
-        "type": "custom",
-        "format": "\u001b[93m╰─────────────────────────────────────────────────────────────────────╯"
-    },
+    { "type": "cpu",    "key": " ", "keyColor": "yellow" },
+    { "type": "gpu",    "key": " 󰢮", "keyColor": "yellow" },
+    { "type": "memory", "key": " ", "keyColor": "yellow" },
+    { "type": "disk",   "key": " ", "keyColor": "yellow", "folders": "/" },
     "break"
   ]
 }
