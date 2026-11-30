@@ -17,11 +17,11 @@ format = "[ $symbol ]($style)"
 
 [os.symbols]
 Windows = "\U000F0372"
-Ubuntu = ""
-Debian = ""
-Arch = ""
-Macos = ""
-Linux = ""
+Ubuntu = "\uF31B"
+Debian = "\uF306"
+Arch = "\uF303"
+Macos = "\uF179"
+Linux = "\uF31A"
 
 [directory]
 style = "bg:#8a62da fg:#ffffff"
@@ -31,7 +31,7 @@ truncate_to_repo = true
 
 [git_branch]
 style = "bg:#191f48 fg:#43CCEA"
-symbol = " "
+symbol = "\uF418 "
 format = "[ $symbol$branch ]($style)"
 
 [git_status]
@@ -39,12 +39,12 @@ style = "bg:#191f48 fg:#B388FF"
 format = "[$all_status$ahead_behind ]($style)"
 
 [nodejs]
-symbol = " "
+symbol = "\uE718 "
 style = "fg:#81ff91"
 format = "[ $symbol($version) ]($style)"
 
 [php]
-symbol = " "
+symbol = "\uE73D "
 style = "fg:#81ff91"
 format = "[ $symbol($version) ]($style)"
 

@@ -1,18 +1,18 @@
 // Shared fastfetch layout for the bash and PowerShell profiles.
 //
-// Layout: the distro's *small* ASCII logo on the left, info grouped under
-// short section headings on the right. There are no right-hand borders, so a
-// narrow terminal can't wrap a border onto the next line. The whole block
-// fits in about 60 columns.
+// Layout: the distro's full built-in ASCII logo on the left (Ubuntu gets the
+// classic, denser `ubuntu_old` logo - picked in ndbash-config.sh), info
+// grouped under short section headings on the right. There are no right-hand
+// borders, so nothing can wrap onto the next line; with the widest logo
+// (40 cols) the banner fits in about 100 columns.
 //
 // Icons are Nerd Font glyphs written as \u escapes on purpose: raw
 // private-use characters have been stripped by an editor before.
 {
   "$schema": "https://github.com/fastfetch-cli/fastfetch/raw/dev/doc/json_schema.json",
   "logo": {
-    // "small" falls back to the normal logo for distros without a small one.
-    "type": "small",
-    "padding": { "top": 1, "left": 2, "right": 4 }
+    "type": "builtin",
+    "padding": { "top": 1, "left": 2, "right": 3 }
   },
   "display": {
     "separator": "  ",
@@ -24,29 +24,29 @@
       "type": "custom",
       "format": "\u001b[1;31m── System ──────────────────────\u001b[0m"
     },
-    { "type": "os",     "key": " ", "keyColor": "red" },
-    { "type": "kernel", "key": " ", "keyColor": "red" },
-    { "type": "uptime", "key": " ", "keyColor": "red" },
-    { "type": "host",   "key": " ", "keyColor": "red" },
+    { "type": "os",     "key": " \uf17c", "keyColor": "red" },
+    { "type": "kernel", "key": " \uf013", "keyColor": "red" },
+    { "type": "uptime", "key": " \uf017", "keyColor": "red" },
+    { "type": "host",   "key": " \uf108", "keyColor": "red", "format": "{name}" },
 
     "break",
     {
       "type": "custom",
       "format": "\u001b[1;35m── Software ────────────────────\u001b[0m"
     },
-    { "type": "packages", "key": " ", "keyColor": "magenta" },
-    { "type": "shell",    "key": " ", "keyColor": "magenta" },
-    { "type": "localip",  "key": " ", "keyColor": "magenta", "showIpv4": true, "showIpv6": false, "compact": true },
+    { "type": "packages", "key": " \uf487", "keyColor": "magenta" },
+    { "type": "shell",    "key": " \uf489", "keyColor": "magenta" },
+    { "type": "localip",  "key": " \uf0ac", "keyColor": "magenta", "showIpv4": true, "showIpv6": false, "compact": true },
 
     "break",
     {
       "type": "custom",
       "format": "\u001b[1;33m── Hardware ────────────────────\u001b[0m"
     },
-    { "type": "cpu",    "key": " ", "keyColor": "yellow" },
-    { "type": "gpu",    "key": " 󰢮", "keyColor": "yellow" },
-    { "type": "memory", "key": " ", "keyColor": "yellow" },
-    { "type": "disk",   "key": " ", "keyColor": "yellow", "folders": "/" },
+    { "type": "cpu",    "key": " \uf4bc", "keyColor": "yellow" },
+    { "type": "gpu",    "key": " \udb82\udcae", "keyColor": "yellow" },
+    { "type": "memory", "key": " \uefc5", "keyColor": "yellow" },
+    { "type": "disk",   "key": " \uf0a0", "keyColor": "yellow", "folders": "/" },
     "break"
   ]
 }

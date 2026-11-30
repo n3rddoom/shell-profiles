@@ -5,5 +5,3 @@
 *.toml  text eol=lf
 *.yml   text eol=lf
 *.md    text eol=lf
-*.ansi  -text
-*.png   binary

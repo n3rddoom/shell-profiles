@@ -9,8 +9,8 @@
 # Env options:
 #   NDBASH_REPO_BASE      base dir for `repo` (default ~/Repos, or /mnt/d/Documents/Repos on WSL)
 #   NDBASH_NO_FASTFETCH=1 skip the startup system-info banner
-#   NDBASH_ASCII_LOGO=1   use fastfetch's ASCII logo instead of the truecolor
-#                         image logo (for terminals without 24-bit colour)
+#   NDBASH_LOGO=<name>    fastfetch logo to use (see `fastfetch --list-logos`);
+#                         default: the distro's own, classic `ubuntu_old` on Ubuntu
 #   NDBASH_SKIP_DEPS=1    never run the dependency installer automatically
 #   NDBASH_INSTALL_FONT=1 also install the FiraCode Nerd Font (see ndbash-deps.sh)
 
@@ -67,15 +67,16 @@ NDBASH_FASTFETCH_CONFIG="$SHPROF_ROOT/shared/fastfetch-config.jsonc"
 if [[ -z "${NDBASH_NO_FASTFETCH:-}" && "${SHLVL:-1}" -le 1 ]] && command -v fastfetch &>/dev/null; then
     _ndbash_ff_args=()
     [[ -f "$NDBASH_FASTFETCH_CONFIG" ]] && _ndbash_ff_args+=(--config "$NDBASH_FASTFETCH_CONFIG")
-    # Pre-rendered truecolor logo for this distro (see shared/logos/README.md).
-    # Width/height match the render size in shared/logos/render.sh.
-    _ndbash_distro=$( . /etc/os-release 2>/dev/null && echo "${ID:-}" )
-    _ndbash_logo="$SHPROF_ROOT/shared/logos/${_ndbash_distro}.ansi"
-    if [[ -z "${NDBASH_ASCII_LOGO:-}" && -n "$_ndbash_distro" && -f "$_ndbash_logo" ]]; then
-        _ndbash_ff_args+=(--file-raw "$_ndbash_logo" --logo-width 32 --logo-height 14)
+    # Built-in ASCII logo. Ubuntu's current one is sparse and hard to read, so
+    # use the classic dense circle in Ubuntu orange. NDBASH_LOGO overrides it
+    # with any name from `fastfetch --list-logos`.
+    if [[ -n "${NDBASH_LOGO:-}" ]]; then
+        _ndbash_ff_args+=(--logo "$NDBASH_LOGO")
+    elif [[ "$( . /etc/os-release 2>/dev/null && echo "${ID:-}" )" == ubuntu ]]; then
+        _ndbash_ff_args+=(--logo ubuntu_old --logo-color-1 '38;2;233;84;32')
     fi
     fastfetch "${_ndbash_ff_args[@]}"
-    unset _ndbash_ff_args _ndbash_distro _ndbash_logo
+    unset _ndbash_ff_args
 fi
 
 # ============================================================================
