@@ -9,6 +9,8 @@
 # Env options:
 #   NDBASH_REPO_BASE      base dir for `repo` (default ~/Repos, or /mnt/d/Documents/Repos on WSL)
 #   NDBASH_NO_FASTFETCH=1 skip the startup system-info banner
+#   NDBASH_ASCII_LOGO=1   use fastfetch's ASCII logo instead of the truecolor
+#                         image logo (for terminals without 24-bit colour)
 #   NDBASH_SKIP_DEPS=1    never run the dependency installer automatically
 #   NDBASH_INSTALL_FONT=1 also install the FiraCode Nerd Font (see ndbash-deps.sh)
 
@@ -63,11 +65,17 @@ fi
 # Display system info once per login (not in every nested shell / tmux pane)
 NDBASH_FASTFETCH_CONFIG="$SHPROF_ROOT/shared/fastfetch-config.jsonc"
 if [[ -z "${NDBASH_NO_FASTFETCH:-}" && "${SHLVL:-1}" -le 1 ]] && command -v fastfetch &>/dev/null; then
-    if [[ -f "$NDBASH_FASTFETCH_CONFIG" ]]; then
-        fastfetch --config "$NDBASH_FASTFETCH_CONFIG"
-    else
-        fastfetch
+    _ndbash_ff_args=()
+    [[ -f "$NDBASH_FASTFETCH_CONFIG" ]] && _ndbash_ff_args+=(--config "$NDBASH_FASTFETCH_CONFIG")
+    # Pre-rendered truecolor logo for this distro (see shared/logos/README.md).
+    # Width/height match the render size in shared/logos/render.sh.
+    _ndbash_distro=$( . /etc/os-release 2>/dev/null && echo "${ID:-}" )
+    _ndbash_logo="$SHPROF_ROOT/shared/logos/${_ndbash_distro}.ansi"
+    if [[ -z "${NDBASH_ASCII_LOGO:-}" && -n "$_ndbash_distro" && -f "$_ndbash_logo" ]]; then
+        _ndbash_ff_args+=(--file-raw "$_ndbash_logo" --logo-width 30 --logo-height 15)
     fi
+    fastfetch "${_ndbash_ff_args[@]}"
+    unset _ndbash_ff_args _ndbash_distro _ndbash_logo
 fi
 
 # ============================================================================

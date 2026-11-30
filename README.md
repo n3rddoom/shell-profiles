@@ -59,6 +59,9 @@ Profile env options (set before the `source` line in `~/.bashrc`):
 
 - `NDBASH_REPO_BASE` — folder used by `repo` (default `~/Repos`, or `/mnt/d/Documents/Repos` on WSL)
 - `NDBASH_NO_FASTFETCH=1` — skip the startup banner
+- `NDBASH_ASCII_LOGO=1` — use fastfetch's ASCII logo instead of the
+  pre-rendered truecolor distro logo (`shared/logos/`), e.g. on terminals
+  without 24-bit colour
 - `NDBASH_SKIP_DEPS=1` — never auto-run the dependency installer
 - `NDBASH_STARSHIP_VERSION`, `NDBASH_ZOXIDE_VERSION`, `NDBASH_EZA_VERSION`,
   `NDBASH_FASTFETCH_VERSION`, `NDBASH_NERDFONT_VERSION` — override pinned versions
