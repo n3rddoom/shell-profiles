@@ -16,8 +16,10 @@
 if ($global:NdPwshProfileLoaded) { return }
 $global:NdPwshProfileLoaded = $true
 
-$NdPwshDir  = $PSScriptRoot
-$ShProfRoot = Split-Path (Split-Path $PSScriptRoot -Parent) -Parent
+# This file is dot-sourced into the session's scope, so top-level variables
+# use a _nd prefix and are removed at the end to avoid clobbering the user's.
+$_ndDir      = $PSScriptRoot
+$_ndRepoRoot = Split-Path (Split-Path $PSScriptRoot -Parent) -Parent
 
 # ============================================================================
 # Dependencies - installed once, tracked by a marker file
@@ -84,10 +86,10 @@ Import-Module -Name Terminal-Icons -ErrorAction SilentlyContinue
 # ============================================================================
 
 # Initialize Oh My Posh with the bundled theme
-$poshTheme = Join-Path $NdPwshDir 'mbndposh.json'
+$_ndPoshTheme = Join-Path $_ndDir 'mbndposh.json'
 if (Get-Command oh-my-posh -ErrorAction SilentlyContinue) {
-    if (Test-Path $poshTheme) {
-        oh-my-posh init pwsh --config $poshTheme | Invoke-Expression
+    if (Test-Path $_ndPoshTheme) {
+        oh-my-posh init pwsh --config $_ndPoshTheme | Invoke-Expression
     } else {
         oh-my-posh init pwsh | Invoke-Expression
     }
@@ -102,8 +104,8 @@ if (Get-Command zoxide -ErrorAction SilentlyContinue) {
 # env var, so nested shells skip it).
 if (-not $env:NDPWSH_NO_FASTFETCH -and -not $env:NDPWSH_FASTFETCH_SHOWN -and
     (Get-Command fastfetch -ErrorAction SilentlyContinue)) {
-    $ffConfig = Join-Path $ShProfRoot 'shared\fastfetch-config.jsonc'
-    if (Test-Path $ffConfig) { fastfetch --config $ffConfig } else { fastfetch }
+    $_ndFfConfig = Join-Path $_ndRepoRoot 'shared\fastfetch-config.jsonc'
+    if (Test-Path $_ndFfConfig) { fastfetch --config $_ndFfConfig } else { fastfetch }
     $env:NDPWSH_FASTFETCH_SHOWN = '1'
 }
 
@@ -128,8 +130,8 @@ if ((Get-Module PSReadLine) -and -not [Console]::IsOutputRedirected) {
 # Aliases can't carry arguments, so these are functions. Built-in aliases
 # (gc = Get-Content, gl = Get-Location, gp = Get-ItemProperty) take precedence
 # over functions, so remove them first.
-foreach ($a in 'gc', 'gl', 'gp') {
-    if (Test-Path "Alias:$a") { Remove-Item "Alias:$a" -Force }
+foreach ($_ndAlias in 'gc', 'gl', 'gp') {
+    if (Test-Path "Alias:$_ndAlias") { Remove-Item "Alias:$_ndAlias" -Force }
 }
 function g   { git @args }
 function gs  { git status @args }
@@ -264,5 +266,7 @@ Set-Alias history-search Find-CommandHistory
 # Open current directory in VS Code
 function Invoke-VsCode { code . }
 Set-Alias code-here Invoke-VsCode
+
+Remove-Variable _ndDir, _ndRepoRoot, _ndPoshTheme, _ndFfConfig, _ndAlias -ErrorAction SilentlyContinue
 
 Write-Host "✓ Profile loaded successfully" -ForegroundColor Green
