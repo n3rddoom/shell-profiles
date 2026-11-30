@@ -7,6 +7,7 @@
 # Env overrides:
 #   SHPROF_INSTALL_DIR   where to clone the repo   (default: ~/.local/share/shell-profiles)
 #   SHPROF_BRANCH        branch/tag to install     (default: master)
+#   NDBASH_INSTALL_FONT  set to 1 to also install the FiraCode Nerd Font
 set -euo pipefail
 
 REPO_URL="https://github.com/n3rddoom/shell-profiles.git"
@@ -36,8 +37,9 @@ if [[ ${#missing[@]} -gt 0 ]]; then
 fi
 
 if [[ -d "$INSTALL_DIR/.git" ]]; then
-    echo "Updating existing shell-profiles checkout at $INSTALL_DIR..."
-    git -C "$INSTALL_DIR" pull --ff-only origin "$BRANCH"
+    echo "Updating existing shell-profiles checkout at $INSTALL_DIR ($BRANCH)..."
+    git -C "$INSTALL_DIR" fetch --depth=1 origin "$BRANCH"
+    git -C "$INSTALL_DIR" checkout -q -B "$BRANCH" FETCH_HEAD
 else
     echo "Cloning shell-profiles ($BRANCH) into $INSTALL_DIR..."
     mkdir -p "$(dirname "$INSTALL_DIR")"
@@ -56,14 +58,13 @@ else
     echo "$BASHRC already sources ndbash-config.sh"
 fi
 
-echo "Running first-time setup (installs starship, zoxide, eza, fastfetch, FiraCode Nerd Font)..."
-# ndbash-config.sh is written to tolerate individual install failures (it's sourced
-# into interactive shells long-term); disable errexit so one flaky download here
-# can't abort the rest of this one-shot bootstrap.
-set +e
-# shellcheck source=bash-profile/configs/ndbash-config.sh
-source "$INSTALL_DIR/bash-profile/configs/ndbash-config.sh"
-set -e
+# Run the dependency installer directly rather than sourcing the whole profile:
+# the profile is interactive-only and its prompt init doesn't belong in this
+# non-interactive, `set -u` bootstrap.
+echo "Installing dependencies (starship, zoxide, eza, fastfetch)..."
+if ! bash "$INSTALL_DIR/bash-profile/configs/ndbash-deps.sh"; then
+    echo "Some dependencies failed; open a new shell and run: ndbash-update" >&2
+fi
 
 echo ""
 echo "Done. Start a new shell or run: source ~/.bashrc"

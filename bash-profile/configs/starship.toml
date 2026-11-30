@@ -1,4 +1,6 @@
 "$schema" = 'https://starship.rs/config-schema.json'
+# Nerd Font glyphs are written as \u escapes on purpose: raw private-use
+# characters were silently stripped by an editor once. Keep them escaped.
 
 format = """
 [╭─](#0c7bbb)$os$directory$git_branch$git_status
@@ -14,12 +16,12 @@ disabled = false
 format = "[ $symbol ]($style)"
 
 [os.symbols]
-Windows = "󰍲"
-Ubuntu = ""
-Debian = ""
-Arch = ""
-Macos = ""
-Linux = ""
+Windows = "\U000F0372"
+Ubuntu = ""
+Debian = ""
+Arch = ""
+Macos = ""
+Linux = ""
 
 [directory]
 style = "bg:#8a62da fg:#ffffff"
@@ -29,7 +31,7 @@ truncate_to_repo = true
 
 [git_branch]
 style = "bg:#191f48 fg:#43CCEA"
-symbol = " "
+symbol = " "
 format = "[ $symbol$branch ]($style)"
 
 [git_status]
@@ -37,19 +39,19 @@ style = "bg:#191f48 fg:#B388FF"
 format = "[$all_status$ahead_behind ]($style)"
 
 [nodejs]
-symbol = " "
+symbol = " "
 style = "fg:#81ff91"
 format = "[ $symbol($version) ]($style)"
 
 [php]
-symbol = " "
+symbol = " "
 style = "fg:#81ff91"
 format = "[ $symbol($version) ]($style)"
 
 [memory_usage]
 disabled = false
 threshold = -1
-symbol = " "
+symbol = "\U000F035B "
 style = "fg:#81ff91"
 format = "[ $symbol$ram ]($style)"
 
